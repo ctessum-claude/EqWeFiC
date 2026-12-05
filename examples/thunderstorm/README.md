@@ -11,6 +11,8 @@ sudo apt-get install build-essential git cmake gfortran m4 flex bison tcsh perl 
     libnetcdf-dev libnetcdff-dev libhdf5-dev libtirpc-dev python3.12-venv
 ```
 
+Install Rustup if the `rustup` command is unavailable, then open a shell with it on your path. [Rustup installation](https://rustup.rs/)
+
 Clone EqWeFiC and enter the example directory. For an existing checkout, start in its `examples/thunderstorm` directory. The first build needs internet access. Allow about 16 GiB of RAM for planning and running this case.
 
 ```sh
