@@ -17281,6 +17281,27 @@
   },
   {
    "type": "variable_map",
+   "from": "In.C1H",
+   "to": "Prep.c1h",
+   "transform": "param_to_var",
+   "description": "the hybrid coordinate's c1h (hybrid_opt = 2) into phy_prep's column, so that its p_hyd/p_hyd_w (which WRF hands the radiation as p3d/p8w) and its inverse density are those of c1h mut + c2h"
+  },
+  {
+   "type": "variable_map",
+   "from": "In.C2H",
+   "to": "Prep.c2h",
+   "transform": "param_to_var",
+   "description": "the hybrid coordinate's c2h into phy_prep's column"
+  },
+  {
+   "type": "variable_map",
+   "from": "In.P_TOP",
+   "to": "Prep.p_top",
+   "transform": "param_to_var",
+   "description": "the model top (5000 Pa) into phy_prep's column, where p_hyd_w starts from it"
+  },
+  {
+   "type": "variable_map",
    "from": "Upd.p_call0",
    "to": "Mpi.p",
    "transform": "param_to_var",
