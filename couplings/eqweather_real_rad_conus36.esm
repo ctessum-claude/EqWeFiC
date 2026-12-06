@@ -17159,6 +17159,27 @@
    "to": "Mpi.al",
    "transform": "param_to_var",
    "description": "the call's starting perturbation inverse density, held over WSM6's minor loops"
+  },
+  {
+   "type": "variable_map",
+   "from": "RadIn.co2vmr_xy",
+   "to": "Col.co2vmr",
+   "transform": "param_to_var",
+   "description": "the run year's greenhouse-gas mixing ratio (ghg_input = 1)"
+  },
+  {
+   "type": "variable_map",
+   "from": "RadIn.n2ovmr_xy",
+   "to": "Col.n2ovmr",
+   "transform": "param_to_var",
+   "description": "the run year's greenhouse-gas mixing ratio (ghg_input = 1)"
+  },
+  {
+   "type": "variable_map",
+   "from": "RadIn.ch4vmr_xy",
+   "to": "Col.ch4vmr",
+   "transform": "param_to_var",
+   "description": "the run year's greenhouse-gas mixing ratio (ghg_input = 1)"
   }
  ]
 }

@@ -2,7 +2,7 @@
  "esm": "2.4.0",
  "metadata": {
   "name": "WRFRealRadiationInput",
-  "description": "The radiation's surface and clock inputs on a real-data run that has no land surface scheme (sf_surface_physics = 0, the C2 radiation stage S2, data/eqwefic/notes/conus_c2.md): the skin temperature, albedo and emissivity, held for the run, the namelist radt and the start hour gmt as per-column fields for the lifted solar geometry, and the start's julian. real.exe's dynamics-only wrfinput carries TSK but neither ALBEDO nor EMISS; WRF fills those at initialisation from the land-use tables, and with no surface scheme nothing changes TSK, ALBEDO or EMISS during the run (verified constant over the 24 h reference conus36/wrf/c2ref_ra). So this file reads all three from the reference run's FIRST history frame, WRF's own initial values. Mount it with url_substitutions {\"wrfsfc\": <path to that wrfout>}. With a land surface scheme (stage S3) the scheme supplies them instead and this file is not mounted.",
+  "description": "The radiation's surface and clock inputs on a real-data run that has no land surface scheme (sf_surface_physics = 0, the C2 radiation stage S2, data/eqwefic/notes/conus_c2.md): the skin temperature, albedo and emissivity, held for the run, the namelist radt and the start hour gmt as per-column fields for the lifted solar geometry, the start's julian, and the greenhouse-gas mixing ratios RRTM reads (WRF's CAMtr values for the run's year, not the component's 379 ppm default). real.exe's dynamics-only wrfinput carries TSK but neither ALBEDO nor EMISS; WRF fills those at initialisation from the land-use tables, and with no surface scheme nothing changes TSK, ALBEDO or EMISS during the run (verified constant over the 24 h reference conus36/wrf/c2ref_ra). So this file reads all three from the reference run's FIRST history frame, WRF's own initial values. Mount it with url_substitutions {\"wrfsfc\": <path to that wrfout>}. With a land surface scheme (stage S3) the scheme supplies them instead and this file is not mounted.",
   "license": "MIT",
   "tags": [
    "wrf",
@@ -149,6 +149,51 @@
      "units": "day",
      "default": 176.0,
      "description": "WRF's julian at the run's start, the clock's currentDayOfYearReal (set_timekeeping): 0-based day of the year plus the UTC fraction, 176.0 at 2012-06-25 00 UTC (2012 is a leap year)."
+    },
+    "co2vmr": {
+     "type": "parameter",
+     "units": "1",
+     "default": 0.0003930976410958904,
+     "description": "CO2 volume mixing ratio. WRF 4.8 with ghg_input = 1 (the default) takes it from CAMtr_volume_mixing_ratio (SSP245) for the run's year: the value wrf.exe prints for 2012 (conus36/wrf/c2ref_ra_steps/wrf.stdout)."
+    },
+    "co2vmr_xy": {
+     "type": "unknown",
+     "units": "1",
+     "shape": [
+      "x",
+      "y"
+     ],
+     "description": "co2vmr in every column, for the lifted RRTM column."
+    },
+    "n2ovmr": {
+     "type": "parameter",
+     "units": "1",
+     "default": 3.250325452054795e-07,
+     "description": "N2O volume mixing ratio. WRF 4.8 with ghg_input = 1 (the default) takes it from CAMtr_volume_mixing_ratio (SSP245) for the run's year: the value wrf.exe prints for 2012 (conus36/wrf/c2ref_ra_steps/wrf.stdout)."
+    },
+    "n2ovmr_xy": {
+     "type": "unknown",
+     "units": "1",
+     "shape": [
+      "x",
+      "y"
+     ],
+     "description": "n2ovmr in every column, for the lifted RRTM column."
+    },
+    "ch4vmr": {
+     "type": "parameter",
+     "units": "1",
+     "default": 1.8154816027397261e-06,
+     "description": "CH4 volume mixing ratio. WRF 4.8 with ghg_input = 1 (the default) takes it from CAMtr_volume_mixing_ratio (SSP245) for the run's year: the value wrf.exe prints for 2012 (conus36/wrf/c2ref_ra_steps/wrf.stdout)."
+    },
+    "ch4vmr_xy": {
+     "type": "unknown",
+     "units": "1",
+     "shape": [
+      "x",
+      "y"
+     ],
+     "description": "ch4vmr in every column, for the lifted RRTM column."
     }
    },
    "equations": [
@@ -223,6 +268,66 @@
        }
       },
       "expr": "gmt"
+     }
+    },
+    {
+     "lhs": "co2vmr_xy",
+     "rhs": {
+      "op": "faq",
+      "output_idx": [
+       "i",
+       "j"
+      ],
+      "args": [],
+      "ranges": {
+       "i": {
+        "from": "x"
+       },
+       "j": {
+        "from": "y"
+       }
+      },
+      "expr": "co2vmr"
+     }
+    },
+    {
+     "lhs": "n2ovmr_xy",
+     "rhs": {
+      "op": "faq",
+      "output_idx": [
+       "i",
+       "j"
+      ],
+      "args": [],
+      "ranges": {
+       "i": {
+        "from": "x"
+       },
+       "j": {
+        "from": "y"
+       }
+      },
+      "expr": "n2ovmr"
+     }
+    },
+    {
+     "lhs": "ch4vmr_xy",
+     "rhs": {
+      "op": "faq",
+      "output_idx": [
+       "i",
+       "j"
+      ],
+      "args": [],
+      "ranges": {
+       "i": {
+        "from": "x"
+       },
+       "j": {
+        "from": "y"
+       }
+      },
+      "expr": "ch4vmr"
      }
     }
    ],
