@@ -1,0 +1,284 @@
+{
+ "esm": "2.4.0",
+ "metadata": {
+  "name": "WRFRealRadiationInput",
+  "description": "The radiation's surface and clock inputs on a real-data run that has no land surface scheme (sf_surface_physics = 0, the C2 radiation stage S2, data/eqwefic/notes/conus_c2.md): the skin temperature, albedo and emissivity, held for the run, the namelist radt and the start hour gmt as per-column fields for the lifted solar geometry, and the start's julian. real.exe's dynamics-only wrfinput carries TSK but neither ALBEDO nor EMISS; WRF fills those at initialisation from the land-use tables, and with no surface scheme nothing changes TSK, ALBEDO or EMISS during the run (verified constant over the 24 h reference conus36/wrf/c2ref_ra). So this file reads all three from the reference run's FIRST history frame, WRF's own initial values. Mount it with url_substitutions {\"wrfsfc\": <path to that wrfout>}. With a land surface scheme (stage S3) the scheme supplies them instead and this file is not mounted.",
+  "license": "MIT",
+  "tags": [
+   "wrf",
+   "real-data",
+   "radiation",
+   "input"
+  ]
+ },
+ "metaparameters": {
+  "NX": {
+   "type": "integer",
+   "default": 125,
+   "description": "Mass cells along x (west_east)."
+  },
+  "NY": {
+   "type": "integer",
+   "default": 85,
+   "description": "Mass cells along y (south_north)."
+  }
+ },
+ "index_sets": {
+  "x": {
+   "kind": "interval",
+   "size": "NX"
+  },
+  "y": {
+   "kind": "interval",
+   "size": "NY"
+  }
+ },
+ "models": {
+  "WRFRealRadiationInput": {
+   "variables": {
+    "TSK": {
+     "type": "parameter",
+     "units": "K",
+     "default": 1.0,
+     "description": "TSK of the first history frame: the skin temperature, in file order ('y', 'x').",
+     "update": {
+      "kind": "data",
+      "source": "WRFSFC",
+      "from": {
+       "file_variable": "TSK"
+      }
+     },
+     "shape": [
+      "y",
+      "x"
+     ]
+    },
+    "tsk": {
+     "type": "unknown",
+     "units": "K",
+     "shape": [
+      "x",
+      "y"
+     ],
+     "description": "The skin temperature (TSK) as ['x', 'y'], held for the run."
+    },
+    "ALBEDO": {
+     "type": "parameter",
+     "units": "1",
+     "default": 1.0,
+     "description": "ALBEDO of the first history frame: the surface albedo, in file order ('y', 'x').",
+     "update": {
+      "kind": "data",
+      "source": "WRFSFC",
+      "from": {
+       "file_variable": "ALBEDO"
+      }
+     },
+     "shape": [
+      "y",
+      "x"
+     ]
+    },
+    "albedo": {
+     "type": "unknown",
+     "units": "1",
+     "shape": [
+      "x",
+      "y"
+     ],
+     "description": "The surface albedo (ALBEDO) as ['x', 'y'], held for the run."
+    },
+    "EMISS": {
+     "type": "parameter",
+     "units": "1",
+     "default": 1.0,
+     "description": "EMISS of the first history frame: the surface emissivity, in file order ('y', 'x').",
+     "update": {
+      "kind": "data",
+      "source": "WRFSFC",
+      "from": {
+       "file_variable": "EMISS"
+      }
+     },
+     "shape": [
+      "y",
+      "x"
+     ]
+    },
+    "emiss": {
+     "type": "unknown",
+     "units": "1",
+     "shape": [
+      "x",
+      "y"
+     ],
+     "description": "The surface emissivity (EMISS) as ['x', 'y'], held for the run."
+    },
+    "radt": {
+     "type": "parameter",
+     "units": "min",
+     "default": 30.0,
+     "description": "namelist radt, the radiation interval. The run config's radiation `every` period must be the same interval in seconds."
+    },
+    "gmt": {
+     "type": "parameter",
+     "units": "h",
+     "default": 0.0,
+     "description": "UTC hour of the run's start (wrfinput's GMT attribute)."
+    },
+    "radt_xy": {
+     "type": "unknown",
+     "units": "min",
+     "shape": [
+      "x",
+      "y"
+     ],
+     "description": "radt in every column, for the lifted solar geometry."
+    },
+    "gmt_xy": {
+     "type": "unknown",
+     "units": "h",
+     "shape": [
+      "x",
+      "y"
+     ],
+     "description": "gmt in every column, for the lifted solar geometry."
+    },
+    "julian0": {
+     "type": "parameter",
+     "units": "day",
+     "default": 176.0,
+     "description": "WRF's julian at the run's start, the clock's currentDayOfYearReal (set_timekeeping): 0-based day of the year plus the UTC fraction, 176.0 at 2012-06-25 00 UTC (2012 is a leap year)."
+    }
+   },
+   "equations": [
+    {
+     "lhs": "tsk",
+     "rhs": {
+      "op": "apply_operator",
+      "args": [],
+      "name": "to_mass2",
+      "bindings": {
+       "F": "TSK"
+      }
+     }
+    },
+    {
+     "lhs": "albedo",
+     "rhs": {
+      "op": "apply_operator",
+      "args": [],
+      "name": "to_mass2",
+      "bindings": {
+       "F": "ALBEDO"
+      }
+     }
+    },
+    {
+     "lhs": "emiss",
+     "rhs": {
+      "op": "apply_operator",
+      "args": [],
+      "name": "to_mass2",
+      "bindings": {
+       "F": "EMISS"
+      }
+     }
+    },
+    {
+     "lhs": "radt_xy",
+     "rhs": {
+      "op": "faq",
+      "output_idx": [
+       "i",
+       "j"
+      ],
+      "args": [],
+      "ranges": {
+       "i": {
+        "from": "x"
+       },
+       "j": {
+        "from": "y"
+       }
+      },
+      "expr": "radt"
+     }
+    },
+    {
+     "lhs": "gmt_xy",
+     "rhs": {
+      "op": "faq",
+      "output_idx": [
+       "i",
+       "j"
+      ],
+      "args": [],
+      "ranges": {
+       "i": {
+        "from": "x"
+       },
+       "j": {
+        "from": "y"
+       }
+      },
+      "expr": "gmt"
+     }
+    }
+   ],
+   "operators": {
+    "to_mass2": {
+     "params": [
+      "F"
+     ],
+     "description": "A 2-D mass-point field (south_north, west_east) as [x, y].",
+     "body": {
+      "op": "faq",
+      "output_idx": [
+       "i",
+       "j"
+      ],
+      "args": [
+       "F"
+      ],
+      "ranges": {
+       "i": {
+        "from": "x"
+       },
+       "j": {
+        "from": "y"
+       }
+      },
+      "expr": {
+       "op": "index",
+       "args": [
+        "F",
+        "j",
+        "i"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "data_sources": {
+  "WRFSFC": {
+   "kind": "grid",
+   "source": {
+    "url_template": "{wrfsfc}"
+   },
+   "temporal": {
+    "start": "2012-06-25T00:00:00Z",
+    "end": "2012-06-26T03:00:00Z",
+    "file_period": "P1D",
+    "frequency": "P1D",
+    "records_per_file": 1,
+    "time_variable": "Time"
+   },
+   "metadata": {
+    "esio_format": "netcdf"
+   }
+  }
+ }
+}
