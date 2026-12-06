@@ -16985,7 +16985,6 @@
    "bind": {
     "Host": "EqWeatherDryIdealSplit",
     "Moist": "EqWeatherMoistScalars",
-    "Eos": "Eos",
     "Mpi": "Mpi",
     "Drv": "Drv",
     "Tend": "Tend",
@@ -17146,6 +17145,20 @@
    "to": "Prep.p_b_in",
    "transform": "param_to_var",
    "description": "the real-data base state into the column geometry (phy_prep), from the initialisation (see couplings/lib/eqweather_3d_phy_prep_coupling.esm)"
+  },
+  {
+   "type": "variable_map",
+   "from": "Upd.p_call0",
+   "to": "Mpi.p",
+   "transform": "param_to_var",
+   "description": "the call's starting perturbation pressure, held over WSM6's minor loops (moist_physics_prep_em's p_phy)"
+  },
+  {
+   "type": "variable_map",
+   "from": "Upd.al_call0",
+   "to": "Mpi.al",
+   "transform": "param_to_var",
+   "description": "the call's starting perturbation inverse density, held over WSM6's minor loops"
   }
  ]
 }

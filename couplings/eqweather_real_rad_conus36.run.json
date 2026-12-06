@@ -286,7 +286,9 @@
   },
   "mp_start": {
    "map": {
-    "Upd.Th_call0": "Upd.Th_read"
+    "Upd.Th_call0": "Upd.Th_read",
+    "Upd.p_call0": "Eos.p",
+    "Upd.al_call0": "Eos.al"
    }
   },
   "mp_heat": {
