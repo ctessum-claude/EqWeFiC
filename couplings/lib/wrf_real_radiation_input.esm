@@ -21,6 +21,11 @@
    "type": "integer",
    "default": 85,
    "description": "Mass cells along y (south_north)."
+  },
+  "NLEV": {
+   "type": "integer",
+   "default": 40,
+   "description": "Eta layers (bottom_top)."
   }
  },
  "index_sets": {
@@ -31,6 +36,10 @@
   "y": {
    "kind": "interval",
    "size": "NY"
+  },
+  "lev": {
+   "kind": "interval",
+   "size": "NLEV"
   }
  },
  "models": {
@@ -194,6 +203,59 @@
       "y"
      ],
      "description": "ch4vmr in every column, for the lifted RRTM column."
+    },
+    "c1h": {
+     "type": "parameter",
+     "units": "1",
+     "shape": [
+      "lev"
+     ],
+     "default": 1.0,
+     "description": "coupling target: the hybrid coordinate's c1h (wrfinput C1H)."
+    },
+    "c2h": {
+     "type": "parameter",
+     "units": "Pa",
+     "shape": [
+      "lev"
+     ],
+     "default": 0.0,
+     "description": "coupling target: the hybrid coordinate's c2h (wrfinput C2H)."
+    },
+    "p_top": {
+     "type": "parameter",
+     "units": "Pa",
+     "default": 5000.0,
+     "description": "coupling target: the model top (wrfinput P_TOP)."
+    },
+    "c1h_xyz": {
+     "type": "unknown",
+     "units": "1",
+     "shape": [
+      "x",
+      "y",
+      "lev"
+     ],
+     "description": "c1h in every column, for the column physics lifted over [x, y] (phy_prep's Prep)."
+    },
+    "c2h_xyz": {
+     "type": "unknown",
+     "units": "Pa",
+     "shape": [
+      "x",
+      "y",
+      "lev"
+     ],
+     "description": "c2h in every column."
+    },
+    "p_top_xy": {
+     "type": "unknown",
+     "units": "Pa",
+     "shape": [
+      "x",
+      "y"
+     ],
+     "description": "p_top in every column."
     }
    },
    "equations": [
@@ -328,6 +390,86 @@
        }
       },
       "expr": "ch4vmr"
+     }
+    },
+    {
+     "lhs": "c1h_xyz",
+     "rhs": {
+      "op": "faq",
+      "output_idx": [
+       "i",
+       "j",
+       "k"
+      ],
+      "args": [],
+      "ranges": {
+       "i": {
+        "from": "x"
+       },
+       "j": {
+        "from": "y"
+       },
+       "k": {
+        "from": "lev"
+       }
+      },
+      "expr": {
+       "op": "index",
+       "args": [
+        "c1h",
+        "k"
+       ]
+      }
+     }
+    },
+    {
+     "lhs": "c2h_xyz",
+     "rhs": {
+      "op": "faq",
+      "output_idx": [
+       "i",
+       "j",
+       "k"
+      ],
+      "args": [],
+      "ranges": {
+       "i": {
+        "from": "x"
+       },
+       "j": {
+        "from": "y"
+       },
+       "k": {
+        "from": "lev"
+       }
+      },
+      "expr": {
+       "op": "index",
+       "args": [
+        "c2h",
+        "k"
+       ]
+      }
+     }
+    },
+    {
+     "lhs": "p_top_xy",
+     "rhs": {
+      "op": "faq",
+      "output_idx": [
+       "i",
+       "j"
+      ],
+      "args": [],
+      "ranges": {
+       "i": {
+        "from": "x"
+       },
+       "j": {
+        "from": "y"
+       }
+      },
+      "expr": "p_top"
      }
     }
    ],

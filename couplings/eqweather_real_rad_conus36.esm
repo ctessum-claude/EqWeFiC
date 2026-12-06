@@ -16333,7 +16333,8 @@
    },
    "bindings": {
     "NX": "NX",
-    "NY": "NY"
+    "NY": "NY",
+    "NLEV": "NLEV"
    }
   }
  },
@@ -17282,6 +17283,13 @@
   {
    "type": "variable_map",
    "from": "In.C1H",
+   "to": "RadIn.c1h",
+   "transform": "param_to_var",
+   "description": "wrfinput's C1H into the real-data radiation input, which broadcasts it over the columns"
+  },
+  {
+   "type": "variable_map",
+   "from": "RadIn.c1h_xyz",
    "to": "Prep.c1h",
    "transform": "param_to_var",
    "description": "the hybrid coordinate's c1h (hybrid_opt = 2) into phy_prep's column, so that its p_hyd/p_hyd_w (which WRF hands the radiation as p3d/p8w) and its inverse density are those of c1h mut + c2h"
@@ -17289,6 +17297,13 @@
   {
    "type": "variable_map",
    "from": "In.C2H",
+   "to": "RadIn.c2h",
+   "transform": "param_to_var",
+   "description": "wrfinput's C2H into the real-data radiation input, which broadcasts it over the columns"
+  },
+  {
+   "type": "variable_map",
+   "from": "RadIn.c2h_xyz",
    "to": "Prep.c2h",
    "transform": "param_to_var",
    "description": "the hybrid coordinate's c2h into phy_prep's column"
@@ -17296,6 +17311,13 @@
   {
    "type": "variable_map",
    "from": "In.P_TOP",
+   "to": "RadIn.p_top",
+   "transform": "param_to_var",
+   "description": "wrfinput's P_TOP into the real-data radiation input, which broadcasts it over the columns"
+  },
+  {
+   "type": "variable_map",
+   "from": "RadIn.p_top_xy",
    "to": "Prep.p_top",
    "transform": "param_to_var",
    "description": "the model top (5000 Pa) into phy_prep's column, where p_hyd_w starts from it"
