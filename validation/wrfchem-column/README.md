@@ -247,7 +247,7 @@ RUN_PLAN=.../run_plan WRFCHEM_COLUMN_RUN=... ESD_ROOT=... WRFCHEM_COLUMN_HOME=$P
 ```
 
 **Tolerance-mode reference (2026-12-12).** EarthSciIntegrator main d8e88a09 (D223, D224) plus EarthSciML/EarthSciIntegrator#233
-(D227: a switch at a jump takes the regime past it; a located regime that only held regimes read need not be held),
+(D228: a switch at a jump takes the regime past it; a located regime that only held regimes read need not be held),
 this branch's `banded` section moving plus EarthSciML/EqWeFiC#87 (the salts present and the sulfate-poor deliquescence
 table as observeds, located with the phase branch's other inputs), cases from `build_case.sh tolerance` (case `tu`:
 the sulfate-poor threshold of 2, the build's default; case `tl`: the same case with the 12 `Aerosol.mode_xt_poor`
