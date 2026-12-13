@@ -16,7 +16,7 @@ On a config whose `astem_substeps` has a `tolerance` (tolerance_schedule.py's ou
                   hysteresis leg Ps.upper_leg) are located without being held. Ps.path's own switching functions
                   compare those inputs and jump where they switch; located, each switch is found by a continuous
                   function of its own. No leaf reads them but through Ps.path, which is held, so they need not be
-                  (and cannot be) held (EarthSciIntegrator D227).
+                  (and cannot be) held (EarthSciIntegrator D228).
   --extra-hold N  add N to tolerance.hold (and to locate with --locate); repeatable.
 
 The configs t_h75_<n> ("held only") and t_l75_<n> ("located") of the 2026-12-09 convergence study were made by
