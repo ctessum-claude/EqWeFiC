@@ -353,13 +353,85 @@
         ]
       }
     },
+    "ion_pair_share": {
+      "params": [
+        "k",
+        "b",
+        "i",
+        "eq"
+      ],
+      "description": "Charge share n z / eq of ion i in cell k, section b: the ion's charge equivalents (the consumer's n_ion, nmol/m3, times tp.z_ion) over a sum of charge equivalents eq of the cell (the consumer's cation_eq or anion_eq). The x_c and x_a of ion_pair_electrolyte, formed once per ion.",
+      "body": {
+        "op": "/",
+        "args": [
+          {
+            "op": "*",
+            "args": [
+              {
+                "op": "index",
+                "args": [
+                  "n_ion",
+                  "k",
+                  "b",
+                  "i"
+                ]
+              },
+              {
+                "op": "index",
+                "args": [
+                  "tp.z_ion",
+                  "i"
+                ]
+              }
+            ]
+          },
+          {
+            "op": "index",
+            "args": [
+              "eq",
+              "k",
+              "b"
+            ]
+          }
+        ]
+      }
+    },
+    "ion_pair_mass": {
+      "params": [
+        "k",
+        "b",
+        "i"
+      ],
+      "description": "Mass n M of ion i in cell k, section b (the consumer's n_ion, nmol/m3, times tp.mw_ion): the n_a M_a and n_c M_c of ion_pair_electrolyte, formed once per ion.",
+      "body": {
+        "op": "*",
+        "args": [
+          {
+            "op": "index",
+            "args": [
+              "n_ion",
+              "k",
+              "b",
+              "i"
+            ]
+          },
+          {
+            "op": "index",
+            "args": [
+              "tp.mw_ion",
+              "i"
+            ]
+          }
+        ]
+      }
+    },
     "ion_pair_electrolyte": {
       "params": [
         "e",
         "k",
         "b"
       ],
-      "description": "Electrolyte e formed by EQUIVALENT-FRACTION PAIRING of the ions in the sulfate-poor domain (ions_to_electrolytes, mesa_estimate_eleliquid): with x_c = n_c z_c / sum over cations of n z and x_a likewise over the anions, E_e = (x_c n_a M_a + x_a n_c M_c)/M_e for e's cation c and anion a (tp.pair_cation, tp.pair_anion), so every cation is shared among the anions in proportion to their charge equivalents and vice versa. 0 for an electrolyte that is not a pair, and for every electrolyte when either sum is zero (the Fortran returns with all of them zero). Reads the consumer's n_ion (ion amounts in the `ion` order, nmol/m3), cation_eq and anion_eq (the two charge sums) of cell k, section b by bare name (shaped [lev, bin, ...] in every consumer), and the mounted parameter library `tp`.",
+      "description": "Electrolyte e formed by EQUIVALENT-FRACTION PAIRING of the ions in the sulfate-poor domain (ions_to_electrolytes, mesa_estimate_eleliquid): with x_c = n_c z_c / sum over cations of n z and x_a likewise over the anions, E_e = (x_c n_a M_a + x_a n_c M_c)/M_e for e's cation c and anion a (tp.pair_cation, tp.pair_anion), so every cation is shared among the anions in proportion to their charge equivalents and vice versa. 0 for an electrolyte that is not a pair, and for every electrolyte when either sum is zero (the Fortran returns with all of them zero). Reads the consumer's per-ion observeds ion_share_c and ion_share_a (n z over cation_eq and over anion_eq, template ion_pair_share) and ion_mass (n M, template ion_pair_mass), formed once per cell and ion rather than once per electrolyte and ion, and its cation_eq and anion_eq (the two charge sums) of cell k, section b by bare name (shaped [lev, bin, ...] in every consumer), and the mounted parameter library `tp`.",
       "body": {
         "op": "ifelse",
         "args": [
@@ -457,37 +529,12 @@
                               ]
                             },
                             {
-                              "op": "/",
+                              "op": "index",
                               "args": [
-                                {
-                                  "op": "*",
-                                  "args": [
-                                    {
-                                      "op": "index",
-                                      "args": [
-                                        "n_ion",
-                                        "k",
-                                        "b",
-                                        "i"
-                                      ]
-                                    },
-                                    {
-                                      "op": "index",
-                                      "args": [
-                                        "tp.z_ion",
-                                        "i"
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "op": "index",
-                                  "args": [
-                                    "cation_eq",
-                                    "k",
-                                    "b"
-                                  ]
-                                }
+                                "ion_share_c",
+                                "k",
+                                "b",
+                                "i"
                               ]
                             }
                           ]
@@ -515,24 +562,12 @@
                               ]
                             },
                             {
-                              "op": "*",
+                              "op": "index",
                               "args": [
-                                {
-                                  "op": "index",
-                                  "args": [
-                                    "n_ion",
-                                    "k",
-                                    "b",
-                                    "i"
-                                  ]
-                                },
-                                {
-                                  "op": "index",
-                                  "args": [
-                                    "tp.mw_ion",
-                                    "i"
-                                  ]
-                                }
+                                "ion_mass",
+                                "k",
+                                "b",
+                                "i"
                               ]
                             }
                           ]
@@ -565,37 +600,12 @@
                               ]
                             },
                             {
-                              "op": "/",
+                              "op": "index",
                               "args": [
-                                {
-                                  "op": "*",
-                                  "args": [
-                                    {
-                                      "op": "index",
-                                      "args": [
-                                        "n_ion",
-                                        "k",
-                                        "b",
-                                        "i"
-                                      ]
-                                    },
-                                    {
-                                      "op": "index",
-                                      "args": [
-                                        "tp.z_ion",
-                                        "i"
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "op": "index",
-                                  "args": [
-                                    "anion_eq",
-                                    "k",
-                                    "b"
-                                  ]
-                                }
+                                "ion_share_a",
+                                "k",
+                                "b",
+                                "i"
                               ]
                             }
                           ]
@@ -623,24 +633,12 @@
                               ]
                             },
                             {
-                              "op": "*",
+                              "op": "index",
                               "args": [
-                                {
-                                  "op": "index",
-                                  "args": [
-                                    "n_ion",
-                                    "k",
-                                    "b",
-                                    "i"
-                                  ]
-                                },
-                                {
-                                  "op": "index",
-                                  "args": [
-                                    "tp.mw_ion",
-                                    "i"
-                                  ]
-                                }
+                                "ion_mass",
+                                "k",
+                                "b",
+                                "i"
                               ]
                             }
                           ]
