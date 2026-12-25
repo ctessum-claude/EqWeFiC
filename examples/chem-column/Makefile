@@ -264,6 +264,29 @@ $$(RUNS)/$(1)-$(2).done: $$(CASES)/$(2)/plan.done $$(CASES)/$(2)/plan-first.done
 endef
 $(foreach m,free reset,$(foreach k,wrf-chem tolerance,$(eval $(call RUN_RULE,$(m),$(k)))))
 
+# ---------------------------------------------------------------- the lifted column
+# make lifted: the column lifted over a horizontal grid (lifted.py). One column is planned, whatever the grid, and the
+# run holds one column per cell of (lon, lat). For each grid of LIFT_GRIDS: every column against the same column run
+# alone, bit by bit, the memory, and the time and instructions per column and step. The table goes to the terminal and
+# to .build/lifted/<mode>/lifted.txt. LIFT_MODE=tolerance runs the tolerance mode, where a column takes several minutes a
+# step.
+LIFT_MODE ?= wrf-chem
+LIFT_GRIDS ?= $(if $(filter tolerance,$(LIFT_MODE)),1x1 4x2,1x1 4x2 8x8)
+LIFT_ROUNDS ?= $(if $(filter tolerance,$(LIFT_MODE)),1,3)
+LIFT_CONFIG := $(if $(filter tolerance,$(LIFT_MODE)),$(TOL_CONFIG),$(RULE_CONFIG))
+LIFT_CASE := $(CASES)/$(LIFT_MODE)
+LIFT_OUT := $(BUILD)/lifted/$(LIFT_MODE)
+.PHONY: lifted
+lifted: $(LIFT_CASE).done $(ESM) $(RUN_PLAN) $(ESD_ROOT)/.pin-$(ESD_REV)
+	mkdir -p $(LIFT_OUT)
+	$(PY) lifted.py case $(LIFT_CASE)/couplings $(LIFT_CONFIG).run.json $(LIFT_GRIDS)
+	cd $(LIFT_CASE)/couplings && for g in alone $(LIFT_GRIDS); do rm -rf $(LIFT_OUT)/plans/lifted_$$g && \
+	    $(ESM) plan lifted_$$g.run.json --out $(LIFT_OUT)/plans/lifted_$$g > $(LIFT_OUT)/plan_$$g.log 2>&1 || exit 1; done
+	cd $(LIFT_CASE)/couplings && env $(CARRY_$(LIFT_MODE)) $(PY) $(CURDIR)/bench.py requests $(LIFT_CASE) \
+	    $(LIFT_OUT)/requests.jsonl 200 201 202 203
+	cd $(LIFT_CASE)/couplings && env LIFT_ROUNDS=$(LIFT_ROUNDS) $(PY) $(CURDIR)/lifted.py measure $(RUN_PLAN) \
+	    $(LIFT_OUT)/plans $(LIFT_OUT)/requests.jsonl $(LIFT_OUT) $(LIFT_GRIDS)
+
 # ---------------------------------------------------------------- the Julia runtime
 # The Julia environment: the two pinned sources, EarthSciASTDiff at DIFF_REV, and the registered packages of
 # julia/Manifest.toml, in a depot of its own under .build. Instantiating also precompiles.

@@ -254,6 +254,20 @@ On the same nodes, with 16 threads:
 
 The time goes mostly to the grouped ASTEM subcycle. Each of its groups (one level) evaluates its documents over the whole column, because EarthSciAST's native compiler builds no cell programs for them: `Geo.alpha_p`, a vertical flux divergence, reads neighbouring levels (in `astem.rhs`, `mesa.residual` and `water_diag.map`); `nonvol.rhs` reads a state on no index set; and `mesa.jacobian` has a whole-domain observed that reads a per-level array. The Julia runtime also runs the groups one after another where Rust runs them on threads and batches them.
 
+## The lifted column
+
+`make lifted` runs the column over a horizontal grid. `lifted.py` mounts every component of the case's model with `lift_over` over `lon` and `lat`, and moves the model `Aerosol` to a file of its own, because a model written inline cannot be lifted. The run config asks for `"lifts": "recorded"`: the planner plans one column, whatever the grid, and the runtime holds one column per grid cell and advances one after another.
+
+Every column is different: column *c* starts from WRF-Chem's state of step 200, 201, 202 or 203 with its anthropogenic emissions scaled by 1 + *c*/1024. The target runs each of them alone as well and fails if one bit differs. It writes the memory, the time and the instructions per column and step to `.build/lifted/<mode>/lifted.txt`.
+
+@TABLE@
+
+| Variable | Default | |
+|---|---|---|
+| `LIFT_GRIDS` | `1x1 4x2 8x8` | The grids, `lon` by `lat` |
+| `LIFT_MODE` | `wrf-chem` | `tolerance` runs the tolerance mode, by default on `1x1 4x2`: a column takes several minutes a step |
+| `LIFT_ROUNDS` | 3 (1 in the tolerance mode) | Timed rounds |
+
 ## Benchmark
 
 `make bench` times, on one thread, what a 60 s chemistry step of this column costs WRF-Chem and each runner of our column, and prints the ratio. It needs what `make compare` builds (WRF-Chem and its run, the WRF-Chem-rule case and plan, `run_plan`) and, for the Julia runner, what `make julia-env` builds; it builds whatever of these is missing.
