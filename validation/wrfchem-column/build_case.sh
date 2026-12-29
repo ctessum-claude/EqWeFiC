@@ -63,6 +63,7 @@ if [ $MODE = wrf-chem ]; then
   $PY "$H/case/apply_mix_fidelity_case.py" "$CASE" mx_w_r8.run.json mx_w_r10.run.json  # epsilc floor, carbonate (#81)
   $PY "$R/add_mtc_hold.py" mx_w_r10.run.json mx_w_r11.run.json         # kg once per ASTEM call (#82)
   $PY "$R/add_mesa_lag_water.py" "$CASE" mx_w_r11.run.json mx_w_r13.run.json  # stored water at MESA's last evaluation
+  $PY "$R/keep_section_phase.py" mx_w_r13.run.json mx_w_r13.run.json   # the phase MESA's last pass left, kept
   $PY "$R/add_peroxy_hold.py" mx_w_r13.run.json mx_w_r14.run.json       # CBM-Z's RCONST once per chemistry step
   $PY "$R/set_gaschem_kpp.py" mx_w_r14.run.json mx_w_r15.run.json       # WRF-Chem's KPP settings per level (D222)
   $PY "$R/add_number_fit.py" mx_w_r14.run.json mx_w_r15.run.json       # numbers fitted to their sections

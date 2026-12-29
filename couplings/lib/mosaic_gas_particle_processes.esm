@@ -2,7 +2,7 @@
   "esm": "1.1.0",
   "metadata": {
     "name": "MosaicGasParticleProcesses",
-    "description": "Coupling library (esm-spec 10.9): the edges of MOSAIC's gas-particle partitioning over a column (phase state, liquid thermodynamics, MESA salt rates, ASTEM rates; see couplings/mosaic_column.esm) between the column model that holds the cell and bin state (role Column) and the components. Factored out of couplings/mosaic_column.esm on 2026-11-13 so the joint gas + aerosol column couplings/chem170_column.esm wires them identically. NOT here: the condensing gases ASTEM's rates read (Rates.gas), which each importer supplies -- the aerosol-only column from its own parameters, the joint column from the CBM-Z state.",
+    "description": "Coupling library (esm-spec 10.9): the edges of MOSAIC's gas-particle partitioning over a column (phase state, liquid thermodynamics, MESA salt rates, ASTEM rates; see couplings/mosaic_column.esm) between the column model that holds the cell and bin state (role Column) and the components. Factored out of couplings/mosaic_column.esm on 2026-11-13 so the joint gas + aerosol column couplings/chem170_column.esm wires them identically. NOT here: the condensing gases ASTEM's rates read (Rates.gas), which each importer supplies -- the aerosol-only column from its own parameters, the joint column from the CBM-Z state; and the phase ASTEM's rates and the non-volatile stage read (Rates.state, NonVol.state), Ps.state at the state or, in couplings/eqatmchem_scm_aerosol.esm, the phase the last equilibrium left.",
     "tags": [
       "coupling-library",
       "wrf-chem",
@@ -480,10 +480,17 @@
     },
     {
       "type": "variable_map",
-      "from": "Ps.state",
-      "to": "Rates.state",
+      "from": "Eq.all_solid_left",
+      "to": "Ps.mesa_all_solid",
       "transform": "param_to_var",
-      "description": "jaerosolstate, which picks each bin's surface"
+      "description": "the phase MESA's equilibrium leaves the bin in"
+    },
+    {
+      "type": "variable_map",
+      "from": "Eq.all_liquid",
+      "to": "Ps.mesa_all_liquid",
+      "transform": "param_to_var",
+      "description": "the phase MESA's equilibrium leaves the bin in"
     },
     {
       "type": "variable_map",
@@ -1332,13 +1339,6 @@
       "transform": "param_to_var",
       "lifting": "pointwise",
       "description": "aerosolmtc's mass-transfer coefficients, which ASTEM_non_volatiles shares the condensing acids by."
-    },
-    {
-      "type": "variable_map",
-      "from": "Ps.state",
-      "to": "NonVol.state",
-      "transform": "param_to_var",
-      "description": "jaerosolstate: the non-volatile stage condenses onto sections with aerosol only."
     },
     {
       "type": "variable_map",

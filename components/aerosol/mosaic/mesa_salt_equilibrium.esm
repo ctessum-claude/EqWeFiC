@@ -473,6 +473,24 @@
             "bin"
           ]
         },
+        "mass_solid_left": {
+          "type": "unknown",
+          "units": "g/cm^3",
+          "shape": [
+            "lev",
+            "bin"
+          ],
+          "description": "Mass of the solid salts that are left once the small undersaturated ones (dissolve_small) have gone back into the liquid (g/cm3 of air)."
+        },
+        "all_solid_left": {
+          "type": "unknown",
+          "units": "1",
+          "shape": [
+            "lev",
+            "bin"
+          ],
+          "description": "1 where the section is all solid once its small undersaturated salts have dissolved: all_solid with mass_solid_left for the solid salt. mesa_ptc dissolves those salts inside a pass and classifies the section afterwards, so this is the test its last pass makes. all_liquid needs no such form: a salt that dissolves this way is under 1% of the solid salts, so others are solid and the section is not all liquid."
+        },
         "e_salt_max": {
           "type": "unknown",
           "units": "nmol/m^3",
@@ -2486,6 +2504,120 @@
               },
               1.0,
               0.0
+            ]
+          }
+        },
+        {
+          "lhs": "mass_solid_left",
+          "rhs": {
+            "op": "faq",
+            "output_idx": [
+              "k",
+              "b"
+            ],
+            "args": [],
+            "ranges": {
+              "k": {
+                "from": "lev"
+              },
+              "b": {
+                "from": "bin"
+              }
+            },
+            "expr": {
+              "op": "faq",
+              "output_idx": [],
+              "reduce": "+",
+              "args": [],
+              "ranges": {
+                "s": {
+                  "from": "salt"
+                }
+              },
+              "expr": {
+                "op": "ifelse",
+                "args": [
+                  {
+                    "op": ">",
+                    "args": [
+                      {
+                        "op": "index",
+                        "args": [
+                          "dissolve_small",
+                          "k",
+                          "b",
+                          "s"
+                        ]
+                      },
+                      0.5
+                    ]
+                  },
+                  0.0,
+                  {
+                    "op": "*",
+                    "args": [
+                      {
+                        "op": "*",
+                        "args": [
+                          {
+                            "op": "index",
+                            "args": [
+                              "elec_s_eq",
+                              "k",
+                              "b",
+                              "s"
+                            ]
+                          },
+                          {
+                            "op": "index",
+                            "args": [
+                              "tp.mw_el",
+                              "s"
+                            ]
+                          }
+                        ]
+                      },
+                      "mp.gcm3_per_ngm3"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "lhs": "all_solid_left",
+          "rhs": {
+            "op": "ifelse",
+            "args": [
+              {
+                "op": "<",
+                "args": [
+                  "mass_dry_salt",
+                  "mp.dry_salt_min"
+                ]
+              },
+              1.0,
+              {
+                "op": "ifelse",
+                "args": [
+                  {
+                    "op": ">=",
+                    "args": [
+                      {
+                        "op": "/",
+                        "args": [
+                          "mass_solid_left",
+                          "mass_dry_salt"
+                        ]
+                      },
+                      "mp.solid_frac"
+                    ]
+                  },
+                  1.0,
+                  0.0
+                ]
+              }
             ]
           }
         },
@@ -7908,6 +8040,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -10734,6 +10879,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -13566,6 +13724,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -16182,6 +16353,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -18804,6 +18988,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -21420,6 +21617,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -24042,6 +24252,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -26661,6 +26884,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 1.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 1.0,
@@ -29264,6 +29500,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -31886,6 +32135,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -34502,6 +34764,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -37124,6 +37399,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -39740,6 +40028,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -42362,6 +42663,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -44978,6 +45292,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -47600,6 +47927,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -50216,6 +50556,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -52838,6 +53191,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -55454,6 +55820,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -58076,6 +58455,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -58315,7 +58707,7 @@
         },
         {
           "id": "col_s1_lev46_bin6_c1_m1_it3",
-          "description": "Covers: snap_nh4so4. Source: chem170 column hand-off, step 1 level 46 bin 6 slot 1 (aerosol_phase_state path 626), mesa_ptc call 1, pass 3: the state mesa_ptc started this pass from. mesa_dissolve_small_salt snapped nh4so4 on this pass: its rate is asserted as the taped S - 1 (the snap is solver), and the solid-mass flags are not asserted (the Fortran forms them after the snap). Inputs: the pass's starting solid (TOP record) and the ions_to_electrolytes / water / activity results at it (THERM record), with the sulfate-poor pairing of its liquid ions; expected: S, phi, the rate and the liquid fractions (FLUX record), the mass balance against the TOP record's own solid and liquid ions, keq_sl / jsalt_present / dry masses (ENTRY record) and the phase flags (mesa_convergence_criterion). Real64 MESA tape (WRF's own compiled mesa_ptc via kernels/mosaic_therm_driver, WRF fork earthsciml-instrumented-chem170); rel 1e-9, amounts with an absolute floor of 1e-12 of the bin's largest total species amount (the round-off of a total-minus-solid difference), flags exactly.",
+          "description": "Covers: snap_nh4so4. Source: chem170 column hand-off, step 1 level 46 bin 6 slot 1 (aerosol_phase_state path 626), mesa_ptc call 1, pass 3: the state mesa_ptc started this pass from. mesa_dissolve_small_salt snapped nh4so4 on this pass: its rate is asserted as the taped S - 1 (the snap is solver), and of the solid-mass flags only all_solid_left is asserted (the Fortran forms them after the snap). Inputs: the pass's starting solid (TOP record) and the ions_to_electrolytes / water / activity results at it (THERM record), with the sulfate-poor pairing of its liquid ions; expected: S, phi, the rate and the liquid fractions (FLUX record), the mass balance against the TOP record's own solid and liquid ions, keq_sl / jsalt_present / dry masses (ENTRY record) and the phase flags (mesa_convergence_criterion). Real64 MESA tape (WRF's own compiled mesa_ptc via kernels/mosaic_therm_driver, WRF fork earthsciml-instrumented-chem170); rel 1e-9, amounts with an absolute floor of 1e-12 of the bin's largest total species amount (the round-off of a total-minus-solid difference), flags exactly.",
           "parameter_overrides": {
             "t_k": 250.17967224121094,
             "aer_t": [
@@ -60692,6 +61084,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             }
           ]
@@ -63075,6 +63480,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -65697,6 +66115,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -65936,7 +66367,7 @@
         },
         {
           "id": "col_s1_lev48_bin5_c1_m1_it16",
-          "description": "Covers: snap_nh4hso4. Source: chem170 column hand-off, step 1 level 48 bin 5 slot 1 (aerosol_phase_state path 1626), mesa_ptc call 1, pass 16: the state mesa_ptc started this pass from. mesa_dissolve_small_salt snapped nh4hso4 on this pass: its rate is asserted as the taped S - 1 (the snap is solver), and the solid-mass flags are not asserted (the Fortran forms them after the snap). Inputs: the pass's starting solid (TOP record) and the ions_to_electrolytes / water / activity results at it (THERM record), with the sulfate-poor pairing of its liquid ions; expected: S, phi, the rate and the liquid fractions (FLUX record), the mass balance against the TOP record's own solid and liquid ions, keq_sl / jsalt_present / dry masses (ENTRY record) and the phase flags (mesa_convergence_criterion). Real64 MESA tape (WRF's own compiled mesa_ptc via kernels/mosaic_therm_driver, WRF fork earthsciml-instrumented-chem170); rel 1e-9, amounts with an absolute floor of 1e-12 of the bin's largest total species amount (the round-off of a total-minus-solid difference), flags exactly.",
+          "description": "Covers: snap_nh4hso4. Source: chem170 column hand-off, step 1 level 48 bin 5 slot 1 (aerosol_phase_state path 1626), mesa_ptc call 1, pass 16: the state mesa_ptc started this pass from. mesa_dissolve_small_salt snapped nh4hso4 on this pass: its rate is asserted as the taped S - 1 (the snap is solver), and of the solid-mass flags only all_solid_left is asserted (the Fortran forms them after the snap). Inputs: the pass's starting solid (TOP record) and the ions_to_electrolytes / water / activity results at it (THERM record), with the sulfate-poor pairing of its liquid ions; expected: S, phi, the rate and the liquid fractions (FLUX record), the mass balance against the TOP record's own solid and liquid ions, keq_sl / jsalt_present / dry masses (ENTRY record) and the phase flags (mesa_convergence_criterion). Real64 MESA tape (WRF's own compiled mesa_ptc via kernels/mosaic_therm_driver, WRF fork earthsciml-instrumented-chem170); rel 1e-9, amounts with an absolute floor of 1e-12 of the bin's largest total species amount (the round-off of a total-minus-solid difference), flags exactly.",
           "parameter_overrides": {
             "t_k": 244.42428588867188,
             "aer_t": [
@@ -68313,6 +68744,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             }
           ]
@@ -70696,6 +71140,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -73318,6 +73775,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 0.0,
@@ -75934,6 +76404,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             },
             {
@@ -78556,6 +79039,19 @@
               }
             },
             {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 1.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
+              }
+            },
+            {
               "variable": "all_solid",
               "time": 0.0,
               "expected": 1.0,
@@ -78782,7 +79278,7 @@
         },
         {
           "id": "col_s230_lev57_bin2_c1_m1_it63",
-          "description": "Covers: snap_lvcite. Source: chem170 column hand-off, step 230 level 57 bin 2 slot 1 (aerosol_phase_state path 6616), mesa_ptc call 1, pass 63: the state mesa_ptc started this pass from. mesa_dissolve_small_salt snapped lvcite on this pass: its rate is asserted as the taped S - 1 (the snap is solver), and the solid-mass flags are not asserted (the Fortran forms them after the snap). Inputs: the pass's starting solid (TOP record) and the ions_to_electrolytes / water / activity results at it (THERM record), with the sulfate-poor pairing of its liquid ions; expected: S, phi, the rate and the liquid fractions (FLUX record), the mass balance against the TOP record's own solid and liquid ions, keq_sl / jsalt_present / dry masses (ENTRY record) and the phase flags (mesa_convergence_criterion). Real64 MESA tape (WRF's own compiled mesa_ptc via kernels/mosaic_therm_driver, WRF fork earthsciml-instrumented-chem170); rel 1e-9, amounts with an absolute floor of 1e-12 of the bin's largest total species amount (the round-off of a total-minus-solid difference), flags exactly.",
+          "description": "Covers: snap_lvcite. Source: chem170 column hand-off, step 230 level 57 bin 2 slot 1 (aerosol_phase_state path 6616), mesa_ptc call 1, pass 63: the state mesa_ptc started this pass from. mesa_dissolve_small_salt snapped lvcite on this pass: its rate is asserted as the taped S - 1 (the snap is solver), and of the solid-mass flags only all_solid_left is asserted (the Fortran forms them after the snap). Inputs: the pass's starting solid (TOP record) and the ions_to_electrolytes / water / activity results at it (THERM record), with the sulfate-poor pairing of its liquid ions; expected: S, phi, the rate and the liquid fractions (FLUX record), the mass balance against the TOP record's own solid and liquid ions, keq_sl / jsalt_present / dry masses (ENTRY record) and the phase flags (mesa_convergence_criterion). Real64 MESA tape (WRF's own compiled mesa_ptc via kernels/mosaic_therm_driver, WRF fork earthsciml-instrumented-chem170); rel 1e-9, amounts with an absolute floor of 1e-12 of the bin's largest total species amount (the round-off of a total-minus-solid difference), flags exactly.",
           "parameter_overrides": {
             "t_k": 233.0,
             "aer_t": [
@@ -81159,6 +81655,19 @@
               "tolerance": {
                 "rel": 0.0,
                 "abs": 0.0
+              }
+            },
+            {
+              "variable": "all_solid_left",
+              "time": 0.0,
+              "expected": 0.0,
+              "tolerance": {
+                "rel": 0.0,
+                "abs": 0.0
+              },
+              "coords": {
+                "lev": 1,
+                "bin": 1
               }
             }
           ]

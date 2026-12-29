@@ -534,14 +534,23 @@
           ],
           "description": "Coupling target: AerChem.v_hi, volumhi_sect, the greatest dry volume of a particle of the section."
         },
-        "water_a": {
+        "water_liquid": {
           "type": "parameter",
           "units": "kg/m^3",
           "shape": [
             "lev",
             "bin"
           ],
-          "description": "Coupling target: Ps.water, water_a of the section at the state and the bin water activity (kg per m3 of air)."
+          "description": "Coupling target: Ps.water_k, the water of the section where it is not all solid, at the state and the bin water activity (kg per m3 of air)."
+        },
+        "water_a": {
+          "type": "unknown",
+          "units": "kg/m^3",
+          "shape": [
+            "lev",
+            "bin"
+          ],
+          "description": "Liquid water of the section, water_a: none where it is all solid (kg per m3 of air)."
         },
         "dr_coag": {
           "type": "parameter",
@@ -1288,6 +1297,35 @@
           "default": 0.0,
           "description": "HELD (no tendency): 1 where the current ASTEM sub-step integrates the section as all solid (jphase = jsolid, from jaerosolstate = all_solid at the sub-step's start: ASTEM_flux's solid route, Rates.route_solid), 0 elsewhere. WRF-Chem keeps jphase from the sub-step's fluxes to its phase update, which fully deliquesces such a section before MESA_PTC; the phase state here is a function of the current composition, which the sub-step has moved by then (a section can cross X_T = 2 or its deliquescence humidity during the sub-step), so a WRF-Chem-rule run config writes it by a map at the sub-step's start and the phase update reads it (Mesa.deliquesce, coupled where a run mounts MESA's unknown, as make_aerosol_case.py does). ASTEM_flux_mix's jsolid for mixed sections with solid NaCl or CaCl2 under HNO3, or with both solid NH4NO3 and NH4Cl (its cases 3 and 4), is not included. Read through phase_solid_jp, only where substep_phase_held is 1."
         },
+        "left_solid": {
+          "type": "unknown",
+          "units": "1",
+          "shape": [
+            "lev",
+            "bin"
+          ],
+          "default": 0.0,
+          "description": "HELD (no tendency): 1 where the last phase equilibrium left the section all solid, 0 elsewhere; a section that is neither all solid nor all liquid is mixed. WRF-Chem finds a section's phase when it solves for its solid and liquid salts and keeps it (jaerosolstate) until it solves again. A WRF-Chem-rule run config does the same: each MESA solve writes Ps.left_all_solid here from its last pass. Read through section_phase, only where substep_phase_held is 1."
+        },
+        "left_liquid": {
+          "type": "unknown",
+          "units": "1",
+          "shape": [
+            "lev",
+            "bin"
+          ],
+          "default": 0.0,
+          "description": "HELD (no tendency): 1 where the last phase equilibrium left the section all liquid, 0 elsewhere; a section that is neither all solid nor all liquid is mixed. WRF-Chem finds a section's phase when it solves for its solid and liquid salts and keeps it (jaerosolstate) until it solves again. A WRF-Chem-rule run config does the same: each MESA solve writes Ps.left_all_liquid here from its last pass. Read through section_phase, only where substep_phase_held is 1."
+        },
+        "section_phase": {
+          "type": "unknown",
+          "units": "1",
+          "shape": [
+            "lev",
+            "bin"
+          ],
+          "description": "The phase each section is in, as ASTEM's fluxes and trace absorptions, the non-volatile stage and the section's water read it (1 all solid, 2 all liquid, 3 mixed): the phase the last equilibrium left it in (left_solid, left_liquid) where substep_phase_held is 1, else the phase at the state (Ps.state)."
+        },
         "phase_path_held": {
           "type": "unknown",
           "units": "1",
@@ -1322,7 +1360,7 @@
           "type": "parameter",
           "units": "1",
           "default": 0.0,
-          "description": "Which phase the maps after an ASTEM sub-step read. 1 (WRF-Chem-rule): the phase held over the sub-step, as WRF-Chem keeps jphase and the solid phase from the sub-step's start to its phase update: phase_solid_sub, phase_mix_sub and r_solid, which the run config writes by a map at each sub-step's start. 0 (the default): the phase at the current state, phase_route_solid, phase_route_mix and r_solid_start, so that every map and rate is a function of the state, which an adaptive integration of the sub-steps needs (with held values, a sub-step's result depends on where the sub-step started). A case builder sets it per mode."
+          "description": "Which phase the sub-steps of ASTEM and the maps after them read. 1 (WRF-Chem-rule): the phase the last equilibrium left each section in (section_phase), and the phase held over the sub-step, as WRF-Chem keeps jphase and the solid phase from the sub-step's start to its phase update: phase_solid_sub, phase_mix_sub and r_solid, which the run config writes by a map at each sub-step's start. 0 (the default): the phase at the current state, phase_state, phase_route_solid, phase_route_mix and r_solid_start, so that every map and rate is a function of the state, which an adaptive integration of the sub-steps needs (with held values, a sub-step's result depends on where the sub-step started). A case builder sets it per mode."
         },
         "phase_route_solid": {
           "type": "parameter",
@@ -6492,6 +6530,153 @@
               ]
             }
           }
+        },
+        {
+          "lhs": "water_a",
+          "rhs": {
+            "op": "faq",
+            "output_idx": [
+              "k",
+              "b"
+            ],
+            "args": [],
+            "ranges": {
+              "k": {
+                "from": "lev"
+              },
+              "b": {
+                "from": "bin"
+              }
+            },
+            "expr": {
+              "op": "ifelse",
+              "args": [
+                {
+                  "op": "==",
+                  "args": [
+                    {
+                      "op": "index",
+                      "args": [
+                        "section_phase",
+                        "k",
+                        "b"
+                      ]
+                    },
+                    1.0
+                  ]
+                },
+                0.0,
+                {
+                  "op": "index",
+                  "args": [
+                    "water_liquid",
+                    "k",
+                    "b"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "lhs": "section_phase",
+          "rhs": {
+            "op": "faq",
+            "output_idx": [
+              "k",
+              "b"
+            ],
+            "args": [],
+            "ranges": {
+              "k": {
+                "from": "lev"
+              },
+              "b": {
+                "from": "bin"
+              }
+            },
+            "expr": {
+              "op": "ifelse",
+              "args": [
+                {
+                  "op": ">",
+                  "args": [
+                    "substep_phase_held",
+                    0.5
+                  ]
+                },
+                {
+                  "op": "ifelse",
+                  "args": [
+                    {
+                      "op": ">",
+                      "args": [
+                        {
+                          "op": "index",
+                          "args": [
+                            "left_solid",
+                            "k",
+                            "b"
+                          ]
+                        },
+                        0.5
+                      ]
+                    },
+                    1.0,
+                    {
+                      "op": "ifelse",
+                      "args": [
+                        {
+                          "op": ">",
+                          "args": [
+                            {
+                              "op": "index",
+                              "args": [
+                                "left_liquid",
+                                "k",
+                                "b"
+                              ]
+                            },
+                            0.5
+                          ]
+                        },
+                        2.0,
+                        3.0
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "index",
+                  "args": [
+                    "phase_state",
+                    "k",
+                    "b"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "lhs": {
+            "op": "D",
+            "args": [
+              "left_solid"
+            ],
+            "wrt": "t"
+          },
+          "rhs": 0.0
+        },
+        {
+          "lhs": {
+            "op": "D",
+            "args": [
+              "left_liquid"
+            ],
+            "wrt": "t"
+          },
+          "rhs": 0.0
         },
         {
           "lhs": "phase_solid_jp",
@@ -767626,6 +767811,20 @@
       "description": "The 163 process edges of the MOSAIC column it names, as that column document wires them."
     },
     {
+      "type": "variable_map",
+      "from": "Aerosol.section_phase",
+      "to": "Rates.state",
+      "transform": "param_to_var",
+      "description": "jaerosolstate, which picks each bin's surface (the phase the section is in: section_phase)"
+    },
+    {
+      "type": "variable_map",
+      "from": "Aerosol.section_phase",
+      "to": "NonVol.state",
+      "transform": "param_to_var",
+      "description": "jaerosolstate: the non-volatile stage condenses onto sections with aerosol only. (the phase the section is in: section_phase)"
+    },
+    {
       "type": "coupling_import",
       "ref": "lib/mosaic_aerchemistry_processes.esm",
       "bind": {
@@ -767871,10 +768070,10 @@
     },
     {
       "type": "variable_map",
-      "from": "Ps.water",
-      "to": "Aerosol.water_a",
+      "from": "Ps.water_k",
+      "to": "Aerosol.water_liquid",
       "transform": "param_to_var",
-      "description": "the water of the state"
+      "description": "the water a section holds where it is not all solid"
     },
     {
       "type": "variable_map",

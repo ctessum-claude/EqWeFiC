@@ -49,7 +49,9 @@ DEFAULT_START = {
     **{f"CBMZColumn.{r}_call": ("written", _PEROXY)
        for r in ("ANO2", "C2O3", "CH3O2", "ETHP", "ISOPN", "ISOPO2", "ISOPP", "NAP", "RO2", "XO2")},
     "Aerosol.dp_wet_call": ("written", "mtc_hold writes the wet diameter at ASTEM's call"),
-    "Aerosol.phase_jhyst_stored": ("written", "jhyst_store writes it after the step's MESA solve"),
+    "Aerosol.phase_jhyst_stored": ("written", "the step's MESA solve (mesa_solve) writes it from its last pass"),
+    "Aerosol.left_solid": ("written", "every MESA solve writes it from its last pass"),
+    "Aerosol.left_liquid": ("written", "every MESA solve writes it from its last pass"),
     "Aerosol.phase_path_held": ("written", "phase_release writes it at ASTEM's entry"),
     "Aerosol.phase_mix_sub": ("written", "phase_jsolid writes it at each ASTEM sub-step's start"),
     "Aerosol.phase_solid_sub": ("written", "phase_jsolid writes it at each ASTEM sub-step's start"),
@@ -120,7 +122,8 @@ def held_reads(plan, name):
 def first_reads(plan):
     """(read, held): the states whose value at a step's start is read before anything writes it, in the plan's schedule order:
     a leaf reads every state it integrates and every variable it reads; a map reads what its source expressions
-    reference, followed through the map document's own equations (the variable it overwrites included). held: those
+    reference, followed through the map document's own equations (the variable it overwrites included); a solve writes
+    the states its last pass sets (EarthSciIntegrator D221), from what their sources reference. held: those
     of them that a leaf's frozen value reads (held_reads)."""
     plan = Path(plan)
     p = json.loads((plan / "plan.json").read_text())
@@ -136,6 +139,9 @@ def first_reads(plan):
                 order.extend(("leaf", x) for x in (n["leaf"] if isinstance(n["leaf"], list) else [n["leaf"]]))
             if "map" in n:
                 order.append(("map", n["map"]))
+            last = n.get("method", {}).get("relax", {}).get("last_pass") if "solve" in n else None
+            if last:
+                order.append(("last_pass", (n["solve"], last)))
             for k in ("sequence", "subcycle", "every", "body", "then", "nodes"):
                 if k in n:
                     walk(n[k])
@@ -143,6 +149,11 @@ def first_reads(plan):
     states = plan_states(plan)
     touched, read, held = set(), set(), set()
     for kind, name in order:
+        if kind == "last_pass":
+            solve, last = name
+            read |= (_follow(_equations(plan / "derived" / f"{solve}.frozen_residual.esm"), last.values()) & states) - touched
+            touched |= set(last) & states
+            continue
         o = ops[name]
         if kind == "leaf":
             h = held_reads(plan, name)

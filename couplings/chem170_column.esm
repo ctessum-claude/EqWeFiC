@@ -109541,6 +109541,20 @@
       "description": "The 163 process edges of the MOSAIC column it names, as that column document wires them."
     },
     {
+      "type": "variable_map",
+      "from": "Ps.state",
+      "to": "Rates.state",
+      "transform": "param_to_var",
+      "description": "jaerosolstate, which picks each bin's surface"
+    },
+    {
+      "type": "variable_map",
+      "from": "Ps.state",
+      "to": "NonVol.state",
+      "transform": "param_to_var",
+      "description": "jaerosolstate: the non-volatile stage condenses onto sections with aerosol only."
+    },
+    {
       "type": "coupling_import",
       "ref": "lib/mosaic_aerchemistry_processes.esm",
       "bind": {

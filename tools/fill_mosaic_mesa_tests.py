@@ -265,6 +265,8 @@ def step_test(tid, why, src, c, it, r):
     for s in range(NS):
         put(A, 'eleliquid', th['eleliquid'][s], {'salt': s + 1}, ab=fa)
         put_exact(A, 'dissolve_small', 1.0 if s in snap else 0.0, {'salt': s + 1})
+    # the classification once the snapped salts have dissolved, which is when mesa_convergence_criterion makes it
+    put_exact(A, 'all_solid_left', fl['iconv_mass'])
     if not snap:
         put_exact(A, 'all_solid', fl['iconv_mass'])
         for s in range(NS):
@@ -272,8 +274,8 @@ def step_test(tid, why, src, c, it, r):
         if fl['iconv_mass'] == 0:
             put_exact(A, 'all_liquid', fl['idissolved'])
     note = (" mesa_dissolve_small_salt snapped " + ', '.join(SALT[s] for s in snap) + " on this pass: its rate is "
-            "asserted as the taped S - 1 (the snap is solver), and the solid-mass flags are not asserted (the "
-            "Fortran forms them after the snap).") if snap else ""
+            "asserted as the taped S - 1 (the snap is solver), and of the solid-mass flags only all_solid_left is "
+            "asserted (the Fortran forms them after the snap).") if snap else ""
     desc = (f"{why} Source: {src}, pass {it}: the state mesa_ptc started this pass from.{note} Inputs: the pass's "
             "starting solid (TOP record) and the ions_to_electrolytes / water / activity results at it (THERM "
             "record), with the sulfate-poor pairing of its liquid ions; expected: S, phi, the rate and the liquid fractions (FLUX record), the mass balance against "

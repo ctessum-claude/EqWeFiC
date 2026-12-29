@@ -461,6 +461,26 @@
           "default": 1.0,
           "description": "Read on path 6 only: the phase mesa_ptc's solid-liquid equilibrium gives the bin (jaerosolstate: 1 all solid, 2 all liquid, 3 mixed), supplied by the consumer from the MESA state (mesa_salt_equilibrium.esm all_solid / all_liquid at the equilibrium's solid electrolytes). mesa_ptc is a solver and is not written here (CLAUDE.md); the equilibrium it approaches is couplings/mosaic_mesa_equilibrium.esm."
         },
+        "mesa_all_solid": {
+          "type": "parameter",
+          "units": "1",
+          "shape": [
+            "lev",
+            "bin"
+          ],
+          "default": 1.0,
+          "description": "Read on path 6 only: 1 where MESA's equilibrium leaves the bin all solid (mesa_salt_equilibrium.esm all_solid_left), supplied by the consumer."
+        },
+        "mesa_all_liquid": {
+          "type": "parameter",
+          "units": "1",
+          "shape": [
+            "lev",
+            "bin"
+          ],
+          "default": 0.0,
+          "description": "Read on path 6 only: 1 where MESA's equilibrium, not all solid, leaves the bin all liquid (mesa_salt_equilibrium.esm all_liquid), supplied by the consumer."
+        },
         "path_held": {
           "type": "parameter",
           "units": "1",
@@ -706,6 +726,24 @@
             "lev",
             "bin"
           ]
+        },
+        "left_all_solid": {
+          "type": "unknown",
+          "units": "1",
+          "shape": [
+            "lev",
+            "bin"
+          ],
+          "description": "1 where aerosol_phase_state leaves the bin all solid: on the solid branches (paths 1, 4, 5), and on path 6 where MESA's equilibrium leaves it all solid. A bin that is neither left_all_solid nor left_all_liquid is mixed; so is one whose relaxation stops at its limit of passes, since salts still have rates there. At an equilibrium this is state = 1; a run that relaxes MESA as WRF-Chem does takes it from the last pass, as WRF-Chem keeps jaerosolstate."
+        },
+        "left_all_liquid": {
+          "type": "unknown",
+          "units": "1",
+          "shape": [
+            "lev",
+            "bin"
+          ],
+          "description": "1 where aerosol_phase_state leaves the bin all liquid: on path 2, and on path 6 where MESA's equilibrium leaves it all liquid."
         },
         "jhyst": {
           "type": "unknown",
@@ -2501,6 +2539,79 @@
                   },
                   "mesa_state",
                   1.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "lhs": "left_all_solid",
+          "rhs": {
+            "op": "ifelse",
+            "args": [
+              {
+                "op": "==",
+                "args": [
+                  "path",
+                  6.0
+                ]
+              },
+              "mesa_all_solid",
+              {
+                "op": "ifelse",
+                "args": [
+                  {
+                    "op": "==",
+                    "args": [
+                      "path",
+                      2.0
+                    ]
+                  },
+                  0.0,
+                  1.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "lhs": "left_all_liquid",
+          "rhs": {
+            "op": "ifelse",
+            "args": [
+              {
+                "op": "==",
+                "args": [
+                  "path",
+                  6.0
+                ]
+              },
+              {
+                "op": "ifelse",
+                "args": [
+                  {
+                    "op": ">",
+                    "args": [
+                      "mesa_all_solid",
+                      0.5
+                    ]
+                  },
+                  0.0,
+                  "mesa_all_liquid"
+                ]
+              },
+              {
+                "op": "ifelse",
+                "args": [
+                  {
+                    "op": "==",
+                    "args": [
+                      "path",
+                      2.0
+                    ]
+                  },
+                  1.0,
+                  0.0
                 ]
               }
             ]
